@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>专业物流查询系统 - 完整运踪管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo h2 {
+            color: #1e4668;
+            font-size: 1.4rem;
+        }
+
+        .logo i {
+            color: #2c6e9e;
+            margin-right: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e4668;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #2c6e9e;
+            padding-left: 16px;
+        }
+
+        .search-area {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .search-input input {
+            width: 100%;
+            padding: 14px 14px 14px 44px;
+            border: 2px solid #e2e8f0;
+            border-radius: 48px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .search-input input:focus {
+            outline: none;
+            border-color: #2c6e9e;
+            box-shadow: 0 0 0 3px rgba(44,110,158,0.1);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #1e4668, #2c6e9e);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 48px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(30,70,104,0.3);
+        }
+
+        .result-area {
+            margin-top: 24px;
+        }
+
+        .shipment-header {
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .tracking-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e4668;
+            margin-bottom: 12px;
+        }
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+        }
+
+        .status-已揽收 { background: #e3f2fd; color: #0b5e7e; }
+        .status-运输中 { background: #fff3e0; color: #e67e22; }
+        .status-派送中 { background: #e8f0fe; color: #2c6e9e; }
+        .status-已签收 { background: #e8f5e9; color: #2e7d32; }
+        .status-异常 { background: #ffebee; color: #c62828; }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: linear-gradient(to bottom, #2c6e9e, #cbd5e1);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+            padding-left: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -22px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2c6e9e;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #2c6e9e;
+        }
+
+        .timeline-time {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-bottom: 6px;
+        }
+
+        .timeline-status {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #1f2937;
+        }
+
+        .timeline-location {
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-bottom: 4px;
+        }
+
+        .timeline-detail {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .admin-badge {
+            background: #eef2ff;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #1e4668;
+            font-weight: 500;
+        }
+
+        .exit-admin {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.2s;
+        }
+
+        .exit-admin:hover {
+            background: #e2e8f0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+        }
+
+        .shipment-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .shipment-table th,
+        .shipment-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .shipment-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .shipment-table tr:hover {
+            background: #fafcff;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #1e4668;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f3452;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        .btn-danger {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: #fee2e2;
+        }
+
+        .add-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #64748b;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2c6e9e;
+            box-shadow: 0 0 0 3px rgba(44,110,158,0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.show {
+            display: flex !important;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            max-width: 650px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modalFadeIn 0.2s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h4 {
+            font-size: 1.2rem;
+            color: #1e4668;
+        }
+
+        .modal-header button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+
+        .modal-header button:hover {
+            color: #1e4668;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 60px;
+            z-index: 10000;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: toastFadeIn 0.3s ease-out;
+        }
+
+        @keyframes toastFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: 20px;
+            padding: 16px 24px;
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e4668;
+        }
+
+        .timeline-node-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .timeline-node-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 3px solid #2c6e9e;
+            transition: all 0.2s;
+        }
+
+        .timeline-node-card:hover {
+            background: #f1f5f9;
+        }
+
+        .timeline-node-card .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .node-time {
+            font-size: 0.8rem;
+            color: #2c6e9e;
+            font-weight: 500;
+        }
+
+        .node-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .node-status {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .node-location {
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-bottom: 6px;
+        }
+
+        .node-detail {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .add-node-form {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .add-node-form h5 {
+            margin-bottom: 16px;
+            color: #1e4668;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .card {
+                padding: 20px;
+            }
+            .add-form {
+                flex-direction: column;
+            }
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 查询模式界面 -->
+    <div id="queryView">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-truck-fast"></i>
+                <h2>物流查询 · 运单追踪系统</h2>
+            </div>
+            <div>
+                <button id="adminLoginBtn" class="btn-sm btn-outline" style="padding: 10px 24px; background: white;">
+                    <i class="fas fa-lock"></i> 管理登录
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i class="fas fa-search"></i>
+                <span>运单查询</span>
+            </div>
+            <div class="search-area">
+                <div class="search-input">
+                    <i class="fas fa-qrcode"></i>
+                    <input type="text" id="trackingInput" placeholder="请输入运单号，例如：LN20250325001" autocomplete="off">
+                </div>
+                <button class="search-btn" id="searchBtn">
+                    <i class="fas fa-location-dot"></i> 查询轨迹
+                </button>
+            </div>
+            <div id="queryResult" class="result-area">
+                <div class="empty-state">
+                    <i class="fas fa-box-open"></i>
+                    <p>输入运单号查询物流信息</p>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <i class="fas fa-shield-alt"></i> 数据实时同步 · 官方物流查询平台
+        </div>
+    </div>
+
+    <!-- 后台管理界面 -->
+    <div id="adminView" style="display: none;">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-cog"></i>
+                <h2>物流管理系统 · 后台管理</h2>
+            </div>
+            <div>
+                <span class="admin-badge"><i class="fas fa-shield-alt"></i> 管理员</span>
+                <button id="exitAdminBtn" class="exit-admin">
+                    <i class="fas fa-sign-out-alt"></i> 退出管理
+                </button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCount">0</div>
+                <div>总运单数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="deliveredCount">0</div>
+                <div>已签收</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="transitCount">0</div>
+                <div>运输/派送中</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="admin-header">
+                <h3><i class="fas fa-boxes"></i> 运单列表管理</h3>
+                <button id="exportBtn" class="btn-sm btn-outline">
+                    <i class="fas fa-download"></i> 导出数据
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="shipment-table">
+                    <thead>
+                        <tr><th>运单号</th><th>状态</th><th>最新地点</th><th>节点数</th><th>操作</th> </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="add-form">
+                <div class="form-group">
+                    <label>运单号 *</label>
+                    <input type="text" id="newTrackingId" placeholder="例: LN20250327001">
+                </div>
+                <div class="form-group">
+                    <label>初始状态</label>
+                    <select id="newStatus">
+                        <option value="已揽收">已揽收</option>
+                        <option value="运输中">运输中</option>
+                        <option value="派送中">派送中</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>起始地点</label>
+                    <input type="text" id="newLocation" placeholder="例: 深圳转运中心">
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="newRemark" placeholder="选填">
+                </div>
+                <button id="addShipmentBtn" class="btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> 创建运单
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 管理员登录弹窗 -->
+<div id="loginModal" class="modal">
+    <div class="modal-content" style="max-width: 380px;">
+        <div class="modal-header">
+            <h4><i class="fas fa-lock"></i> 管理员登录</h4>
+            <button class="close-modal-btn">&times;</button>
+        </div>
+        <div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="adminPassword" placeholder="请输入管理密码">
+            </div>
+            <button id="loginConfirmBtn" class="btn-sm btn-primary" style="width:100%; margin-top: 20px; padding: 12px;">
+                <i class="fas fa-sign-in-alt"></i> 登录
+            </button>
+            <p style="font-size:0.7rem; color:#9ca3af; margin-top: 16px; text-align:center;">默认密码: admin123</p>
+        </div>
+    </div>
+</div>
+
+<!-- 管理运单轨迹弹窗 -->
+<div id="trackManagerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4><i class="fas fa-map-marked-alt"></i> 管理物流轨迹 - <span id="managerTrackingId"></span></h4>
+            <button class="close-modal-btn">&times;</button>
+        </div>
+        <div id="trackManagerContent">
+            <div id="existingTimeline" class="timeline-node-list"></div>
+            <div class="add-node-form">
+                <h5><i class="fas fa-plus-circle"></i> 添加新物流节点</h5>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                    <div class="form-group" style="flex: 2;">
+                        <label>时间 *</label>
+                        <input type="datetime-local" id="newNodeTime">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>状态 *</label>
+                        <select id="newNodeStatus">
+                            <option value="已揽收">已揽收</option>
+                            <option value="运输中">运输中</option>
+                            <option value="派送中">派送中</option>
+                            <option value="已签收">已签收</option>
+                            <option value="异常">异常</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 2;">
+                        <label>地点 *</label>
+                        <input type="text" id="newNodeLocation" placeholder="例: 广州分拨中心">
+                    </div>
+                    <div class="form-group" style="flex: 3;">
+                        <label>详细描述</label>
+                        <input type="text" id="newNodeDetail" placeholder="例: 快件已到达处理中心">
+                    </div>
+                </div>
+                <button id="addNodeBtn" class="btn-sm btn-primary" style="margin-top: 12px; width: 100%;">
+                    <i class="fas fa-save"></i> 添加此节点
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 编辑节点弹窗 -->
+<div id="editNodeModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4><i class="fas fa-edit"></i> 编辑物流节点</h4>
+            <button class="close-modal-btn">&times;</button>
+        </div>
+        <div>
+            <div class="form-group">
+                <label>时间 *</label>
+                <input type="datetime-local" id="editNodeTime">
+            </div>
+            <div class="form-group">
+                <label>物流状态 *</label>
+                <select id="editNodeStatus">
+                    <option value="已揽收">已揽收</option>
+                    <option value="运输中">运输中</option>
+                    <option value="派送中">派送中</option>
+                    <option value="已签收">已签收</option>
+                    <option value="异常">异常</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>地点 *</label>
+                <input type="text" id="editNodeLocation" placeholder="例: 北京分拨中心">
+            </div>
+            <div class="form-group">
+                <label>详细描述</label>
+                <textarea id="editNodeDetail" rows="3" placeholder="详细物流信息"></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; margin-top: 16px;">
+                <button id="deleteNodeBtn" class="btn-sm btn-danger" style="flex:1;">
+                    <i class="fas fa-trash"></i> 删除此节点
+                </button>
+                <button id="saveNodeBtn" class="btn-sm btn-primary" style="flex:1;">
+                    <i class="fas fa-save"></i> 保存修改
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 数据存储
+    const STORAGE_KEY = 'logistics_system_v5';
+    const ADMIN_PASSWORD = 'admin123';
+    
+    let currentEditData = { trackingId: null, nodeIndex: null };
+    let currentManageTrackingId = null;
+
+    function getNow() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    }
+
+    function formatForDatetimeLocal(dateStr) {
+        if (!dateStr) return '';
+        let str = dateStr.replace(' ', 'T');
+        if (str.length === 19) return str;
+        return str.substring(0, 16);
+    }
+
+    function formatFromDatetimeLocal(datetimeLocal) {
+        if (!datetimeLocal) return getNow();
+        return datetimeLocal.replace('T', ' ') + ':00';
+    }
+
+    function getDefaultData() {
+        return [
+            {
+                id: "LN20250325001",
+                status: "运输中",
+                lastLocation: "武汉中转中心",
+                timeline: [
+                    { time: "2025-03-25 08:30:00", status: "已揽收", location: "汉口营业部", detail: "快递员已揽件" },
+                    { time: "2025-03-25 14:20:00", status: "运输中", location: "武汉中转中心", detail: "到达分拨中心，正在处理" }
+                ],
+                lastUpdate: "2025-03-25 14:20:00"
+            },
+            {
+                id: "LN20250326002",
+                status: "派送中",
+                lastLocation: "杭州市西湖区",
+                timeline: [
+                    { time: "2025-03-26 09:00:00", status: "已揽收", location: "杭州余杭仓", detail: "已出库" },
+                    { time: "2025-03-26 15:30:00", status: "运输中", location: "杭州中转场", detail: "发往西湖区" },
+                    { time: "2025-03-27 08:15:00", status: "派送中", location: "杭州市西湖区", detail: "快递员正在派送" }
+                ],
+                lastUpdate: "2025-03-27 08:15:00"
+            },
+            {
+                id: "LN20250324003",
+                status: "已签收",
+                lastLocation: "北京朝阳区",
+                timeline: [
+                    { time: "2025-03-24 10:00:00", status: "已揽收", location: "北京通州", detail: "已揽收" },
+                    { time: "2025-03-25 08:30:00", status: "派送中", location: "北京朝阳区", detail: "安排派送" },
+                    { time: "2025-03-25 14:20:00", status: "已签收", location: "北京朝阳区", detail: "本人签收" }
+                ],
+                lastUpdate: "2025-03-25 14:20:00"
+            }
+        ];
+    }
+
+    function loadShipments() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const data = JSON.parse(stored);
+                if (Array.isArray(data) && data.length > 0) return data;
+            } catch(e) {}
+        }
+        const defaultData = getDefaultData();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+        return defaultData;
+    }
+
+    function saveShipments(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        if (document.getElementById('adminView').style.display !== 'none') {
+            renderAdminTable();
+            updateStats();
+        }
+    }
+
+    // 前台查询
+    window.queryShipment = function() {
+        const trackingId = document.getElementById('trackingInput').value.trim();
+        const resultDiv = document.getElementById('queryResult');
+        
+        if (!trackingId) {
+            resultDiv.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>请输入运单号</p></div>`;
+            return;
+        }
+
+        const shipments = loadShipments();
+        const shipment = shipments.find(s => s.id === trackingId);
+        
+        if (!shipment) {
+            resultDiv.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i><p>未找到运单号：${escapeHtml(trackingId)}</p></div>`;
+            return;
+        }
+
+        const statusClass = `status-${shipment.status}`;
+        const timeline = shipment.timeline || [];
+        const reversedTimeline = [...timeline].reverse();
+        
+        const timelineHtml = reversedTimeline.map(item => `
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-time">${escapeHtml(item.time)}</div>
+                <div class="timeline-status">${escapeHtml(item.status)}</div>
+                <div class="timeline-location"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(item.location)}</div>
+                <div class="timeline-detail">${escapeHtml(item.detail)}</div>
+            </div>
+        `).join('');
+        
+        resultDiv.innerHTML = `
+            <div class="shipment-header">
+                <div class="tracking-number">
+                    <i class="fas fa-receipt"></i> 运单号：${escapeHtml(shipment.id)}
+                </div>
+                <div class="status-bar">
+                    <span class="status-badge ${statusClass}">
+                        <i class="fas fa-${getStatusIcon(shipment.status)}"></i> ${shipment.status}
+                    </span>
+                    <span><i class="fas fa-location-dot"></i> ${escapeHtml(shipment.lastLocation)}</span>
+                </div>
+            </div>
+            <div class="timeline">
+                ${timelineHtml}
+            </div>
+        `;
+    };
+
+    function getStatusIcon(status) {
+        const icons = { '已揽收': 'box', '运输中': 'truck', '派送中': 'motorcycle', '已签收': 'check-circle', '异常': 'exclamation-triangle' };
+        return icons[status] || 'circle-info';
+    }
+
+    // 后台管理
+    function renderAdminTable() {
+        const shipments = loadShipments();
+        const tbody = document.getElementById('adminTableBody');
+        
+        if (shipments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">暂无运单，请创建</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = shipments.map(ship => {
+            const statusClass = `status-${ship.status}`;
+            const nodeCount = ship.timeline ? ship.timeline.length : 0;
+            return `
+                <tr>
+                    <td><strong>${escapeHtml(ship.id)}</strong></td>
+                    <td><span class="status-badge ${statusClass}">${ship.status}</span></td>
+                    <td>${escapeHtml(ship.lastLocation)}</td>
+                    <td style="text-align:center;">${nodeCount} 个节点</td>
+                    <td class="action-buttons">
+                        <button class="btn-sm btn-primary" onclick="openTrackManager('${ship.id}')">
+                            <i class="fas fa-map-marked-alt"></i> 管理轨迹
+                        </button>
+                        <button class="btn-sm btn-danger" onclick="deleteShipment('${ship.id}')">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function updateStats() {
+        const shipments = loadShipments();
+        document.getElementById('totalCount').innerText = shipments.length;
+        document.getElementById('deliveredCount').innerText = shipments.filter(s => s.status === '已签收').length;
+        document.getElementById('transitCount').innerText = shipments.filter(s => s.status === '运输中' || s.status === '派送中').length;
+    }
+
+    window.openTrackManager = function(trackingId) {
+        currentManageTrackingId = trackingId;
+        const shipments = loadShipments();
+        const ship = shipments.find(s => s.id === trackingId);
+        if (!ship) return;
+        
+        document.getElementById('managerTrackingId').innerText = trackingId;
+        renderTimelineList(ship.timeline || [], trackingId);
+        
+        document.getElementById('newNodeTime').value = '';
+        document.getElementById('newNodeStatus').value = '运输中';
+        document.getElementById('newNodeLocation').value = '';
+        document.getElementById('newNodeDetail').value = '';
+        
+        showModal('trackManagerModal');
+    };
+
+    function renderTimelineList(timeline, trackingId) {
+        const container = document.getElementById('existingTimeline');
+        if (timeline.length === 0) {
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:#9ca3af;">暂无轨迹节点，请添加</div>';
+            return;
+        }
+        
+        const sorted = [...timeline].sort((a, b) => new Date(a.time) - new Date(b.time));
+        
+        container.innerHTML = sorted.map((node, idx) => `
+            <div class="timeline-node-card">
+                <div class="node-header">
+                    <span class="node-time"><i class="fas fa-calendar-alt"></i> ${escapeHtml(node.time)}</span>
+                    <div class="node-actions">
+                        <button class="btn-sm btn-warning" onclick="editNodeFromManager('${trackingId}', ${idx})">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                    </div>
+                </div>
+                <div class="node-status">?? ${escapeHtml(node.status)}</div>
+                <div class="node-location"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(node.location)}</div>
+                <div class="node-detail">?? ${escapeHtml(node.detail)}</div>
+            </div>
+        `).join('');
+    }
+
+    window.addNewNode = function() {
+        const trackingId = currentManageTrackingId;
+        if (!trackingId) return;
+        
+        const newTime = document.getElementById('newNodeTime').value;
+        const newStatus = document.getElementById('newNodeStatus').value;
+        const newLocation = document.getElementById('newNodeLocation').value.trim();
+        const newDetail = document.getElementById('newNodeDetail').value.trim();
+        
+        if (!newTime) { showToast('请选择时间', true); return; }
+        if (!newLocation) { showToast('请填写地点', true); return; }
+        
+        const shipments = loadShipments();
+        const index = shipments.findIndex(s => s.id === trackingId);
+        if (index === -1) return;
+        
+        if (!shipments[index].timeline) shipments[index].timeline = [];
+        
+        shipments[index].timeline.push({
+            time: formatFromDatetimeLocal(newTime),
+            status: newStatus,
+            location: newLocation,
+            detail: newDetail || `${newStatus}更新`
+        });
+        
+        shipments[index].timeline.sort((a, b) => new Date(a.time) - new Date(b.time));
+        
+        const lastNode = shipments[index].timeline[shipments[index].timeline.length - 1];
+        shipments[index].status = lastNode.status;
+        shipments[index].lastLocation = lastNode.location;
+        shipments[index].lastUpdate = lastNode.time;
+        
+        saveShipments(shipments);
+        renderTimelineList(shipments[index].timeline, trackingId);
+        showToast(`? 已添加物流节点至 ${trackingId}`);
+        
+        document.getElementById('newNodeTime').value = '';
+        document.getElementById('newNodeLocation').value = '';
+        document.getElementById('newNodeDetail').value = '';
+    };
+
+    window.editNodeFromManager = function(trackingId, nodeIndex) {
+        const shipments = loadShipments();
+        const ship = shipments.find(s => s.id === trackingId);
+        if (!ship || !ship.timeline[nodeIndex]) return;
+        
+        const node = ship.timeline[nodeIndex];
+        currentEditData = { trackingId, nodeIndex };
+        
+        document.getElementById('editNodeTime').value = formatForDatetimeLocal(node.time);
+        document.getElementById('editNodeStatus').value = node.status;
+        document.getElementById('editNodeLocation').value = node.location;
+        document.getElementById('editNodeDetail').value = node.detail;
+        
+        closeModal('trackManagerModal');
+        showModal('editNodeModal');
+    };
+
+    window.saveNodeEdit = function() {
+        const { trackingId, nodeIndex } = currentEditData;
+        if (!trackingId || nodeIndex === null) return;
+        
+        const shipments = loadShipments();
+        const shipIndex = shipments.findIndex(s => s.id === trackingId);
+        if (shipIndex === -1) return;
+        
+        const newTime = formatFromDatetimeLocal(document.getElementById('editNodeTime').value);
+        const newStatus = document.getElementById('editNodeStatus').value;
+        const newLocation = document.getElementById('editNodeLocation').value.trim();
+        const newDetail = document.getElementById('editNodeDetail').value.trim();
+        
+        if (!newLocation) { showToast('请填写地点', true); return; }
+        
+        shipments[shipIndex].timeline[nodeIndex] = {
+            time: newTime,
+            status: newStatus,
+            location: newLocation,
+            detail: newDetail || `${newStatus}更新`
+        };
+        
+        shipments[shipIndex].timeline.sort((a, b) => new Date(a.time) - new Date(b.time));
+        
+        const lastNode = shipments[shipIndex].timeline[shipments[shipIndex].timeline.length - 1];
+        shipments[shipIndex].status = lastNode.status;
+        shipments[shipIndex].lastLocation = lastNode.location;
+        shipments[shipIndex].lastUpdate = lastNode.time;
+        
+        saveShipments(shipments);
+        showToast(`? 节点已更新`);
+        closeModal('editNodeModal');
+        
+        if (currentManageTrackingId === trackingId) {
+            renderTimelineList(shipments[shipIndex].timeline, trackingId);
+            showModal('trackManagerModal');
+        }
+    };
+
+    window.deleteCurrentNode = function() {
+        const { trackingId, nodeIndex } = currentEditData;
+        if (!trackingId || nodeIndex === null) return;
+        
+        if (!confirm('确定要删除这个物流节点吗？')) return;
+        
+        const shipments = loadShipments();
+        const shipIndex = shipments.findIndex(s => s.id === trackingId);
+        if (shipIndex === -1) return;
+        
+        shipments[shipIndex].timeline.splice(nodeIndex, 1);
+        
+        if (shipments[shipIndex].timeline.length > 0) {
+            const lastNode = shipments[shipIndex].timeline[shipments[shipIndex].timeline.length - 1];
+            shipments[shipIndex].status = lastNode.status;
+            shipments[shipIndex].lastLocation = lastNode.location;
+            shipments[shipIndex].lastUpdate = lastNode.time;
+        } else {
+            shipments[shipIndex].status = '已揽收';
+            shipments[shipIndex].lastLocation = '初始网点';
+            shipments[shipIndex].lastUpdate = getNow();
+        }
+        
+        saveShipments(shipments);
+        showToast(`? 节点已删除`);
+        closeModal('editNodeModal');
+        
+        if (currentManageTrackingId === trackingId) {
+            renderTimelineList(shipments[shipIndex].timeline, trackingId);
+            showModal('trackManagerModal');
+        }
+    };
+
+    window.deleteShipment = function(trackingId) {
+        if (confirm(`确定删除运单 ${trackingId} 吗？`)) {
+            let shipments = loadShipments();
+            shipments = shipments.filter(s => s.id !== trackingId);
+            saveShipments(shipments);
+            showToast(`已删除运单 ${trackingId}`);
+        }
+    };
+
+    window.addShipment = function() {
+        const newId = document.getElementById('newTrackingId').value.trim();
+        const newStatus = document.getElementById('newStatus').value;
+        const newLocation = document.getElementById('newLocation').value.trim();
+        const newRemark = document.getElementById('newRemark').value.trim();
+
+        if (!newId) { showToast('请填写运单号', true); return; }
+
+        const shipments = loadShipments();
+        if (shipments.find(s => s.id === newId)) { showToast('运单号已存在', true); return; }
+
+        const now = getNow();
+        shipments.push({
+            id: newId,
+            status: newStatus,
+            lastLocation: newLocation || '初始网点',
+            timeline: [{ time: now, status: newStatus, location: newLocation || '初始网点', detail: newRemark || '运单创建' }],
+            lastUpdate: now
+        });
+        
+        saveShipments(shipments);
+        showToast(`? 运单 ${newId} 创建成功`);
+        document.getElementById('newTrackingId').value = '';
+        document.getElementById('newLocation').value = '';
+        document.getElementById('newRemark').value = '';
+    };
+
+    window.exportData = function() {
+        const shipments = loadShipments();
+        const dataStr = JSON.stringify(shipments, null, 2);
+        const blob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `shipments_${new Date().toISOString().slice(0,19)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('数据已导出');
+    };
+
+    // 弹窗控制
+    function showModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) modal.style.display = 'none';
+    }
+
+    function closeAllModals() {
+        closeModal('loginModal');
+        closeModal('trackManagerModal');
+        closeModal('editNodeModal');
+    }
+
+    function showToast(msg, isError = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = msg;
+        toast.style.background = isError ? '#c62828' : '#1e4668';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 管理员登录
+    window.showAdminLogin = function() {
+        showModal('loginModal');
+        document.getElementById('adminPassword').value = '';
+        document.getElementById('adminPassword').focus();
+    };
+
+    window.checkAdminLogin = function() {
+        const password = document.getElementById('adminPassword').value;
+        if (password === ADMIN_PASSWORD) {
+            closeModal('loginModal');
+            document.getElementById('queryView').style.display = 'none';
+            document.getElementById('adminView').style.display = 'block';
+            renderAdminTable();
+            updateStats();
+            showToast('管理员登录成功');
+        } else {
+            showToast('密码错误', true);
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminPassword').focus();
+        }
+    };
+
+    window.exitAdmin = function() {
+        document.getElementById('adminView').style.display = 'none';
+        document.getElementById('queryView').style.display = 'block';
+        showToast('已退出管理模式');
+    };
+
+    // 绑定事件
+    document.addEventListener('DOMContentLoaded', function() {
+        // 登录按钮
+        const loginBtn = document.getElementById('adminLoginBtn');
+        if (loginBtn) loginBtn.onclick = function() { showAdminLogin(); };
+        
+        // 搜索按钮
+        const searchBtn = document.getElementById('searchBtn');
+        if (searchBtn) searchBtn.onclick = function() { queryShipment(); };
+        
+        // 回车查询
+        const input = document.getElementById('trackingInput');
+        if (input) input.addEventListener('keypress', function(e) { if (e.key === 'Enter') queryShipment(); });
+        
+        // 退出管理
+        const exitBtn = document.getElementById('exitAdminBtn');
+        if (exitBtn) exitBtn.onclick = function() { exitAdmin(); };
+        
+        // 导出数据
+        const exportBtn = document.getElementById('exportBtn');
+        if (exportBtn) exportBtn.onclick = function() { exportData(); };
+        
+        // 添加运单
+        const addBtn = document.getElementById('addShipmentBtn');
+        if (addBtn) addBtn.onclick = function() { addShipment(); };
+        
+        // 登录确认
+        const loginConfirm = document.getElementById('loginConfirmBtn');
+        if (loginConfirm) loginConfirm.onclick = function() { checkAdminLogin(); };
+        
+        // 添加节点
+        const addNodeBtn = document.getElementById('addNodeBtn');
+        if (addNodeBtn) addNodeBtn.onclick = function() { addNewNode(); };
+        
+        // 保存节点编辑
+        const saveNodeBtn = document.getElementById('saveNodeBtn');
+        if (saveNodeBtn) saveNodeBtn.onclick = function() { saveNodeEdit(); };
+        
+        // 删除节点
+        const deleteNodeBtn = document.getElementById('deleteNodeBtn');
+        if (deleteNodeBtn) deleteNodeBtn.onclick = function() { deleteCurrentNode(); };
+        
+        // 关闭弹窗按钮
+        document.querySelectorAll('.close-modal-btn').forEach(btn => {
+            btn.onclick = function() {
+                closeModal('loginModal');
+                closeModal('trackManagerModal');
+                closeModal('editNodeModal');
+            };
+        });
+    });
+
+    // 点击外部关闭弹窗
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    };
+
+    loadShipments();
+</script>
+</body>
+</html>
